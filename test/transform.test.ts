@@ -10,6 +10,21 @@ const icons = new Map<string, IconAsset>([
 ]);
 
 describe("Icon source transform", () => {
+  it.each([
+    [".icons/search.svg", "./.icons/search.svg"],
+    [".search.svg", "./.search.svg"],
+    ["icons/search.svg", "./icons/search.svg"],
+    ["../icons/search.svg", "../icons/search.svg"],
+  ])("emits a relative module specifier for %s", (file, expected) => {
+    const result = transformIcons(
+      'import { Icon } from "semion"; const element = <Icon name="search" />;',
+      "/project/src/view.tsx",
+      new Map([["search", { file: "/project/src/" + file }]]),
+    );
+
+    expect(result?.code).toContain('from "' + expected + '?no-inline"');
+  });
+
   it("rewrites an aliased marker and leaves unrelated and shadowed bindings alone", () => {
     const source =
       'import { Icon as Glyph, type IconName } from "semion";\n' +

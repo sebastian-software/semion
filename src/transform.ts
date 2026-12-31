@@ -181,7 +181,7 @@ export function transformIcons(
   for (const [iconName, localName] of importedAssets) {
     const asset = icons.get(iconName) as IconAsset;
     const relative = slash(path.relative(path.dirname(filename), asset.file));
-    const specifier = relative.startsWith(".") ? relative : "./" + relative;
+    const specifier = relative.startsWith("../") ? relative : "./" + relative;
     edits.push({
       start: insertion,
       end: insertion,
