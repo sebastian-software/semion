@@ -3,6 +3,7 @@ import {
   mkdirSync,
   copyFileSync,
   readFileSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -31,6 +32,21 @@ afterEach(() => {
 });
 
 describe("Semion Vite integration", () => {
+  it("builds with a dot-prefixed icon directory beside the component", async () => {
+    const root = createFixture();
+    renameSync(path.join(root, "src/icons"), path.join(root, "src/.icons"));
+    const result = await build({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [semion({ iconDir: "src/.icons" }), react()],
+      build: { write: false },
+    });
+
+    const icons = outputFiles(result).filter((file) => file.fileName.endsWith(".svg"));
+    expect(icons).toHaveLength(2);
+  });
+
   it("emits only referenced icons as external assets across eager and lazy routes", async () => {
     const root = createFixture();
     const entry = path.join(root, "dist");
